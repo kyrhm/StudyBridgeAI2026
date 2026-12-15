@@ -1,0 +1,21 @@
+STUDYBRIDGE AI | Démarrage sous Windows
+
+1. Clic droit sur le ZIP > Extraire tout. Ouvre le dossier extrait.
+2. Installe Python 3.12 (64 bits) avec « Add Python to PATH » si nécessaire.
+3. Double-clique sur Start-Windows.bat. Garde la fenêtre ouverte.
+   La première installation nécessite Internet. Le site est déjà compilé.
+4. Quand Uvicorn est prêt, ouvre http://127.0.0.1:8000 dans ton navigateur.
+5. Clique sur Try demo. Dans Explain, choisis AR puis Explain course.
+   Essaie Quiz > Start quiz. Réponds à tout puis clique sur Submit answers.
+   Progress montre les notions à retravailler. Cards permet de réviser.
+6. Pour arrêter le serveur, utilise Ctrl+C dans la fenêtre.
+
+Tes propres PDF fonctionnent en lecture sans clé. Pour activer l'IA,
+ouvre backend\.env dans VS Code après le premier lancement. Complète
+OPENAI_API_KEY= avec une clé de ton compte API puis redémarre le serveur.
+Le service API peut être facturé. Ne partage jamais ta clé ni ce fichier.
+Les passages sélectionnés et tes questions sont alors envoyés à OpenAI.
+La démo est préécrite et reste indépendante de cette clé.
+
+En cas de problème, lis README.md. Le dossier docs contient le texte
+Devpost, le script vidéo et les explications pour la présentation.
