@@ -1,3 +1,4 @@
+import { Select } from "../components/ui/select";
 import { useState, useEffect,useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "../components/ui/button";
@@ -23,6 +24,7 @@ export function Practice({
     [index, choose] = useState(0),
     [adapt, load] = useState<any>();
   const [mode,modeSet]=useState(""),[filter,filterBy]=useState(focus.topics?.[0]||"")
+  const [confidence,trust]=useState(".4")
   const [exam,examSet]=useState(localStorage.getItem("exam-"+doc.id)||"")
   useEffect(()=>{localStorage.setItem("chat-"+doc.id,JSON.stringify(messages))},[messages])
   const cards = stats.cards.filter((c) => c.doc === doc.id&&(!filter||filter===c.topic));
@@ -78,23 +80,23 @@ export function Practice({
     return (
       <article>
         {controls}
-        {doc.demo?<p>{doc.pages.map(p=>p.split("\n")[1]?.split(" — ")[0]).map(q=><button key={q} onClick={()=>send(q+" ?")}>{q} ?</button>)}</p>:<label>{title("Tutor")}<select value={mode} onChange={e=>modeSet(e.target.value)}>{["","Explain simply","Step by step","Give an example","Exam preparation","Test me","Explain bilingually"].map(x=><option key={x} value={x}>{x||"Auto"}</option>)}</select></label>}
+        {doc.demo?<div className="chips">{doc.pages.map(p=>p.split("\n")[1]?.split(" — ")[0]).filter(Boolean).map(q=><button key={q} onClick={()=>send(q+" ?")}>{q} ?</button>)}</div>:<div className="row controls"><Select label={tr("Tutor style","Style du tuteur","أسلوب المعلم")} value={mode} onChange={modeSet} options={[["","Auto",tr("Adapts to your question","S’adapte à la question","يتكيف مع سؤالك")],["Explain simply",tr("Explain simply","Simplement","اشرح ببساطة"),tr("Everyday words","Mots du quotidien","كلمات يومية")],["Step by step",tr("Step by step","Pas à pas","خطوة بخطوة"),tr("One idea at a time","Une idée à la fois","فكرة تلو الأخرى")],["Give an example",tr("Give an example","Un exemple","أعطني مثالاً"),tr("Concrete, real-life case","Cas concret","مثال واقعي")],["Exam preparation",tr("Exam preparation","Préparer l’examen","التحضير للامتحان"),tr("What examiners expect","Ce que l’examen attend","ما يتوقعه الممتحن")],["Test me",tr("Test me","Teste-moi","اختبرني"),tr("Quick check questions","Questions rapides","أسئلة سريعة")],["Explain bilingually",tr("Explain bilingually","Bilingue","اشرح بلغتين"),tr("Keeps the original terms","Garde les termes d’origine","يحتفظ بالمصطلحات الأصلية")]].map(([value,label,hint])=>({value,label,hint}))}/></div>}
+        {!messages.length&&<div className="placeholder"><span className="chip big">✦</span><p>{tr("Ask anything about this course. Answers cite the source pages.","Posez une question sur ce cours. Les réponses citent leurs pages.","اسأل أي شيء عن هذا الدرس. تذكر الإجابات صفحات المصدر.")}</p></div>}
         {messages.length>0&&<div className="row"><button onClick={()=>chat([])}>{tr("Clear","Effacer","مسح")}</button><button onClick={()=>send(messages.at(-1).q)}>↻ {tr("Ask again","Redemander","إعادة السؤال")}</button></div>}
         {messages.map((m, i) => (
-          <section className="bubble" key={i}>
-            <hr />
+          <section className="bubble rise" key={i}>
             <b dir="auto">{m.q}</b>
             <p className="whitespace-pre-wrap" dir="auto">
               {m.answer}
             </p>
-            <small>
-              {m.pages.length?m.pages.map(n=><button key={n} onClick={()=>jump("Summary",{page:n})}>p. {n}</button>):"No source found"}
+            <small className="sources">
+              {m.pages.length?m.pages.map(n=><button className="pagechip" key={n} onClick={()=>jump("Summary",{page:n})}>p. {n}</button>):tr("No source found","Aucune source","لا يوجد مصدر")}
               <button onClick={()=>run(()=>navigator.clipboard.writeText(m.answer))}>{tr("Copy","Copier","نسخ")}</button>
             </small>
             {m.extra && (
-              <blockquote dir="auto">Extra context · {m.extra}</blockquote>
+              <blockquote dir="auto">{tr("Extra context","Contexte","سياق إضافي")} · {m.extra}</blockquote>
             )}
-            <div className="row">
+            <div className="row chips">
               {m.suggestions.map((s) => (
                 <button key={s} onClick={() => send(s)}>
                   {s}
@@ -103,7 +105,7 @@ export function Practice({
             </div>
           </section>
         ))}
-        <form
+        <form className="composer"
           onSubmit={(e) => {
             e.preventDefault();
             send(question);
@@ -114,7 +116,7 @@ export function Practice({
             aria-label="Question"
             value={question}
             onChange={(e) => ask(e.target.value)}
-            placeholder="Ask about your course…"
+            placeholder={tr("Ask about your course…","Une question sur le cours…","اسأل عن درسك…")}
             maxLength={900}
             required
           />
@@ -159,7 +161,7 @@ export function Practice({
         <article>
           <div className="row">
             <b>
-              {filter&&<button onClick={()=>filterBy("")}>{filter} ×</button>}{due.length} due · {cards.length} total
+              {filter&&<button onClick={()=>filterBy("")}>{filter} ×</button>}{due.length} {tr("due","à revoir","مستحقة")} · {cards.length} total
             </b>
             <button
               onClick={() => {
@@ -193,15 +195,15 @@ export function Practice({
               <p>
                 {back ? tr("Rate your recall","Évaluez votre mémoire","قيّم التذكر") : tr("Click to reveal","Voir la réponse","عرض الإجابة")} ·{" "}
                 {card.due
-                  ? "Next review " + new Date(card.due).toLocaleString()
-                  : "New"}
+                  ? tr("Next review ","Prochaine révision ","المراجعة التالية ") + new Date(card.due).toLocaleString()
+                  : tr("New","Nouvelle","جديدة")}
               </p>
               {back && (
-                <div className="row">
+                <div className="row ratings">
                   {["Again", "Hard", "Good", "Easy"].map((v) => (
                     <Button
                       key={v}
-                      variant="outline"
+                      variant="outline" data-rate={v}
                       onClick={() => change("/cards/" + card.id + "/" + v)}
                     >
                       {v} · {v==="Again"?"10 min":Math.min(365,v==="Hard"?1:Math.max(v==="Good"?3:7,card.interval*(v==="Good"?2:3)))+" d"}
@@ -217,7 +219,7 @@ export function Practice({
                       flip(false);
                     }}
                   >
-                    Next →
+                    {tr("Next","Suivant","التالي")} →
                   </button>
                 )}
                 <button onClick={()=>{const question=prompt("Question",card.question),answer=prompt("Answer",card.answer);if(question&&answer)change("/cards/"+card.id+"/update/content",{question,answer,page:card.page,topic:card.topic})}}>{tr("Edit","Modifier","تعديل")}</button>
@@ -244,19 +246,19 @@ export function Practice({
         <article>
           <h3>{tr("Review by topic","Révision par thème","مراجعة حسب الموضوع")}</h3>
           <p>
-            Based on all submitted quizzes ·{" "}
+            {tr("Based on all submitted quizzes","D’après tous les quiz terminés","بناءً على جميع الاختبارات")} ·{" "}
             {adapt?.level}
           </p>
           {weak.map(([t, v]) => (
             <details key={t}>
               <summary>
-                Review · {t} · p. {v.page}
+                {tr("Review","Réviser","راجع")} · {t} · p. {v.page}
               </summary>
               <p dir="auto">{v.why}</p>
             </details>
           ))}
           <p>
-            Demonstrated understanding ·{" "}
+            {tr("Demonstrated understanding","Compréhension démontrée","فهم مثبت")} ·{" "}
             {topics
               .filter(([, v]) => v.ok)
               .map(([t]) => t)
@@ -267,10 +269,10 @@ export function Practice({
               practice({ topics: weak.slice(0,20).map(([t]) => t), level: adapt?.level })
             }
           >
-            {weak.length ? "Practice weak topics" : "New quiz"}
+            {weak.length ? tr("Practice weak topics","Revoir les erreurs","راجع الأخطاء") : tr("New quiz","Nouveau quiz","اختبار جديد")}
           </Button>
         </article>
-        <h3>Quiz history</h3>
+        <h3>{tr("Quiz history","Historique des quiz","سجل الاختبارات")}</h3>
         {history.map((r) => (
           <article key={r.id}>
             <details>
@@ -296,7 +298,7 @@ export function Practice({
   }
   return (
     <article>
-      <small>EXAM RESCUE MODE</small>
+      <small>{tr("EXAM RESCUE MODE","MODE SAUVETAGE EXAMEN","وضع إنقاذ الامتحان")}</small>
       <h3>{exam?exam+" · "+Math.max(0,Math.ceil((Date.parse(exam+"T00:00:00")-Date.now())/86400000))+" d":title("Planner")}</h3>
       {plan.length>0&&<progress value={plan.filter(x=>x.done).length} max={plan.length}/>}
       <form
@@ -356,11 +358,11 @@ export function Practice({
             required
           />
         </label>
-        <label>{tr("Confidence","Confiance","الثقة")}<select name="confidence"><option value=".5">Low</option><option value=".4">Medium</option><option value=".25">High</option></select></label>
+        <Select name="confidence" label={tr("Confidence","Confiance","الثقة")} value={confidence} onChange={trust} options={[[".5",tr("Low","Faible","منخفضة"),tr("More reading time","Plus de lecture","وقت قراءة أطول")],[".4",tr("Medium","Moyenne","متوسطة"),tr("Balanced","Équilibré","متوازن")],[".25",tr("High","Élevée","عالية"),tr("More quiz time","Plus de quiz","وقت أكثر للاختبار")]].map(([value,label,hint])=>({value,label,hint}))}/>
         <Button>{tr("Create plan","Créer le planning","أنشئ خطة")}</Button>
       </form>
       {plan.map((item, i) => (
-        <label className="row" key={i}>
+        <label className={"row plan"+(item.done?" done":"")} key={i}>
           <input
             style={{ width: "auto" }}
             type="checkbox"

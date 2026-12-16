@@ -25,7 +25,7 @@ const factories={}, require=id=>{
 }
 `
  for(const f of files.filter(x=>/\.tsx?$/.test(x)&&!x.endsWith("button.tsx"))){
- const src=read("src/"+f).replace(/import "(?:@fontsource-variable\/inter|\.\/style.css)";/g,"").replace("import.meta.env.VITE_API_URL",'""')
+ const src=read("src/"+f).replace(/import "(?:@fontsource-variable\/[\w-]+|\.\/style.css)";/g,"").replace("import.meta.env.VITE_API_URL",'""')
  const out=babelTransform(src,f,false,[],[]).code.split("//# sourceMappingURL")[0]
  code+="\nfactories["+JSON.stringify(path.parse(f).name)+"]=function(exports){\n"+out+"\n}\n"
  }

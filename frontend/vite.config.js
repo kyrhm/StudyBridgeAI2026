@@ -6,7 +6,7 @@ export default {
         if (warn.code !== "MODULE_LEVEL_DIRECTIVE") defaultHandler(warn);
       },
       output: {
-        manualChunks: { charts: ["recharts"], motion: ["framer-motion"] },
+        manualChunks: { motion: ["framer-motion"] },
       },
     },
   },

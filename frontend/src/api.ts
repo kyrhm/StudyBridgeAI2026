@@ -3,23 +3,30 @@ const key = (localStorage.sbKey ||= Array.from(
   (v) => v.toString(16).padStart(2, "0"),
 ).join(""));
 const base = (import.meta.env.VITE_API_URL || "") + "/api";
+function message(json: any, fallback: string) {
+  if (typeof json?.detail === "string") return json.detail;
+  if (Array.isArray(json?.detail)) return "Please check your inputs.";
+  return fallback;
+}
 export async function api(
   path: string,
   data?: unknown,
   method = data ? "POST" : "GET",
 ) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { "X-Session": key, "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  const json = await res.json();
-  if (!res.ok)
-    throw Error(
-      typeof json.detail === "string"
-        ? json.detail
-        : "Please check your inputs.",
-    );
+  let res: Response;
+  try {
+    res = await fetch(base + path, {
+      method,
+      headers: { "X-Session": key, "Content-Type": "application/json" },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+  } catch {
+    throw Error("Server unreachable. Check that the backend is running.");
+  }
+  // Non-JSON bodies (proxy errors, crashed server) must not surface as a parser error.
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw Error(message(json, "Server error (" + res.status + "). Please retry."));
+  if (json === null) throw Error("Unexpected server response.");
   return json;
 }
 export function upload(form: FormData, progress: (n: number) => void) {
@@ -33,13 +40,7 @@ export function upload(form: FormData, progress: (n: number) => void) {
     xhr.onload = () =>
       xhr.status === 200
         ? resolve(xhr.response)
-        : reject(
-            Error(
-              typeof xhr.response?.detail === "string"
-                ? xhr.response.detail
-                : "Invalid document",
-            ),
-          );
+        : reject(Error(message(xhr.response, "Invalid document")));
     xhr.onerror = () => reject(Error("Server unreachable"));
     xhr.send(form);
   });
