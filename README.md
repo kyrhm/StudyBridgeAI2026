@@ -3,6 +3,9 @@
 
 Study a French lecture in Arabic or English, keep the original terms in view, practice and follow a missed concept back to its source.
 
+## Demo video
+▶ [Watch the 2:39 walkthrough (StudyBridge-AI-Demo.mp4)](StudyBridge-AI-Demo.mp4)
+
 ## Windows quick start
 Extract the entire archive into a writable directory. Install Python 3.12 with the Windows py launcher. Internet is required for initial dependency installation on a new computer. From PowerShell in the project directory run
 
